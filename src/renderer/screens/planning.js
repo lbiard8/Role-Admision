@@ -3,7 +3,7 @@ import {
   generatePlanning, regeneratePlanning, listCandidates, peopleWithoutRole,
   setAssignment, swapAssignments, toggleLock, computeStats, mondayOf, addWeeks, formatShort,
 } from '../../core/index.js';
-import { h, modal, confirmer, avertir, messageErreur, formatDateLongue } from '../dom.js';
+import { h, monter, modal, confirmer, avertir, messageErreur, formatDateLongue } from '../dom.js';
 import { buildPdfHtml } from '../pdf-template.js';
 
 const graine = () => Math.floor(Math.random() * 2147483647);
@@ -12,11 +12,9 @@ const estEnregistre = (ctx, p) => !!p && ctx.data.plannings.some((x) => x.id ===
 /** Ouvre un planning de l'historique pour le modifier (appelé par l'écran Historique). */
 export function ouvrirPlanning(ctx, planning) {
   const copie = structuredClone(planning);
-  const absences = {};
-  copie.weeks.forEach((w, i) => { if (w.absentPersonIds?.length) absences[i] = [...w.absentPersonIds]; });
   ctx.planningState = {
     planning: copie,
-    absences,
+    absences: {},
     form: { name: copie.name, startDate: copie.startDate, weekCount: copie.weeks.length },
   };
   ctx.go('planning');
@@ -30,6 +28,27 @@ export async function exporterPdf(ctx, planning) {
   } catch (e) {
     avertir('Le PDF n\'a pas pu être créé', [messageErreur(e)]);
   }
+}
+
+/**
+ * Remet les rôles du planning à jour d'après les rôles actuels (statuts supprimés, places ajoutées…).
+ * Les cases verrouillées dont le rôle et la place existent encore sont gardées, les autres sont vidées.
+ */
+export function rafraichirRoles(planning, rolesActuels) {
+  const copie = structuredClone(planning);
+  const roles = structuredClone(rolesActuels);
+  copie.roles = roles;
+  for (const w of copie.weeks) {
+    const anciennes = w.assignments;
+    w.assignments = {};
+    for (const r of roles) {
+      w.assignments[r.id] = r.slots.map((_, i) => {
+        const a = anciennes[r.id]?.[i];
+        return a && a.locked ? { personId: a.personId, locked: true } : { personId: null, locked: false };
+      });
+    }
+  }
+  return copie;
 }
 
 export function render(root, ctx) {
@@ -56,14 +75,20 @@ export function render(root, ctx) {
   }
 
   // ----- Formulaire -----
+  // Nom / Début / Semaines = paramètres de la PROCHAINE génération. Ils ne touchent jamais le planning affiché.
   const champNom = h('input', {
-    value: ps.form.name, style: { width: '140px' },
+    value: ps.form.name, style: { width: '110px' },
     oninput: (e) => { ps.form.name = e.target.value; },
-    onchange: (e) => {
-      ps.form.name = e.target.value.trim() || ps.form.name;
-      if (ps.planning) valider({ ...ps.planning, name: ps.form.name });
-    },
+    onchange: (e) => { ps.form.name = e.target.value.trim() || ps.form.name; },
   });
+  /** Absences du planning affiché, ou celles préparées pour la prochaine génération. */
+  const absencesCourantes = () => {
+    if (!planning) return ps.absences;
+    const a = {};
+    planning.weeks.forEach((w, i) => { if (w.absentPersonIds?.length) a[i] = w.absentPersonIds; });
+    return a;
+  };
+  const nbAbsences = Object.values(absencesCourantes()).reduce((n, l) => n + l.length, 0);
   const infoLundi = h('span', { class: 'muted' }, '');
   const majInfoLundi = () => {
     infoLundi.textContent = ps.form.startDate ? `→ lundi ${formatDateLongue(mondayOf(ps.form.startDate))}` : '';
@@ -97,6 +122,8 @@ export function render(root, ctx) {
       });
       ps.form.weekCount = n;
       ps.form.startDate = ps.planning.startDate;
+      ps.absences = {}; // les absences appartiennent au planning généré : le suivant repart sans absence
+      ps.swapFrom = null;
     } catch (e) {
       avertir('Génération impossible', [messageErreur(e)]);
       return;
@@ -106,11 +133,11 @@ export function render(root, ctx) {
 
   async function regenerer() {
     if (!ps.planning) return;
-    if (enregistre && !await confirmer('Régénérer ce planning enregistré ?', {
-      ok: 'Régénérer', detail: 'Les places non verrouillées (🔒) seront recalculées. Le planning enregistré sera modifié.',
+    if (enregistre && !await confirmer('Ce planning est déjà enregistré. Le régénérer remplacera ses affectations non verrouillées.', {
+      ok: 'Régénérer',
     })) return;
     try {
-      valider(regeneratePlanning(data, ps.planning, { seed: graine() }));
+      valider(regeneratePlanning(data, rafraichirRoles(ps.planning, data.roles), { seed: graine() }));
     } catch (e) {
       avertir('Régénération impossible', [messageErreur(e)]);
     }
@@ -121,12 +148,13 @@ export function render(root, ctx) {
     const nb = planning ? planning.weeks.length : Math.max(1, Math.min(52, Number(ps.form.weekCount) || 1));
     const debut = planning ? planning.startDate : mondayOf(ps.form.startDate);
     const actifs = data.people.filter((p) => p.active);
+    const courantes = absencesCourantes();
     modal((close) => {
       const cases = [];
       const blocs = [];
       for (let i = 0; i < nb; i++) {
         const ligne = actifs.map((p) => {
-          const box = h('input', { type: 'checkbox', checked: (ps.absences[i] || []).includes(p.id) });
+          const box = h('input', { type: 'checkbox', checked: (courantes[i] || []).includes(p.id) });
           cases.push({ i, id: p.id, box });
           return h('label', {}, box, p.name);
         });
@@ -143,8 +171,8 @@ export function render(root, ctx) {
             onclick: () => {
               const abs = {};
               for (const c of cases) if (c.box.checked) (abs[c.i] ||= []).push(c.id);
-              ps.absences = abs;
               close();
+              if (!ps.planning) ps.absences = abs;
               if (ps.planning) {
                 const copie = structuredClone(ps.planning);
                 copie.weeks.forEach((w, i) => { w.absentPersonIds = abs[i] ? [...abs[i]] : []; });
@@ -269,18 +297,30 @@ export function render(root, ctx) {
     ctx.rerender();
   }
 
-  root.replaceChildren(
+  monter(root,
     h('h2', {}, 'Planning'),
     h('p', { class: 'sub' }, 'Génère les semaines à venir, puis retouche si besoin.'),
-    h('div', { class: 'bar card', style: { padding: '12px' } },
+    h('div', { class: 'tools card' },
       h('label', {}, 'Nom ', champNom),
-      h('label', {}, 'Début ', champDate), infoLundi,
+      h('label', {}, 'Début (lundi) ', champDate),
       h('label', {}, 'Semaines ', champSemaines),
       h('button', { class: 'btn p', onclick: generer }, '✨ Générer'),
-      h('button', { class: 'btn', disabled: !planning, onclick: regenerer }, '🔁 Régénérer (garde les 🔒)'),
+      h('button', { class: 'btn', disabled: !planning, title: 'Recalcule les places non verrouillées (🔒 gardées)', onclick: regenerer }, '🔁 Régénérer'),
       h('span', { style: { flex: '1' } }),
-      h('button', { class: 'btn', onclick: ouvrirAbsences }, '🚫 Absences'),
+      h('button', { class: 'btn', onclick: ouvrirAbsences }, nbAbsences ? `🚫 Absences (${nbAbsences})` : '🚫 Absences'),
       h('button', { class: 'btn p', disabled: !planning, onclick: () => exporterPdf(ctx, ps.planning) }, '📄 Exporter en PDF')),
+    h('div', { class: 'note', style: { margin: '0 0 10px' } }, infoLundi,
+      ' Nom, début et semaines servent à la prochaine génération ; ils ne modifient pas le planning affiché.'),
+    planning ? h('div', { class: 'infoplan' },
+      h('span', { class: 'muted' }, 'Planning affiché :'),
+      h('input', {
+        value: planning.name, style: { width: '170px', fontWeight: '600' }, title: 'Renommer le planning affiché',
+        onchange: (e) => {
+          const v = e.target.value.trim();
+          if (v) valider({ ...ps.planning, name: v }); else e.target.value = planning.name;
+        },
+      }),
+      enregistre ? h('span', { class: 'badge-ok' }, '✔ Enregistré dans l’historique') : h('span', { class: 'badge-draft' }, 'Brouillon, pas encore enregistré')) : null,
     ps.swapFrom ? h('div', { class: 'banner' }, 'Échange : cliquez sur l\'autre case à échanger.',
       h('button', { class: 'btn sm', onclick: () => { ps.swapFrom = null; ctx.rerender(); } }, 'Annuler')) : null,
     planning
@@ -293,7 +333,7 @@ export function render(root, ctx) {
         h('div', { class: 'bar' },
           h('button', { class: 'btn p', disabled: enregistre, onclick: enregistrer }, enregistre ? '✔ Enregistré dans l\'historique' : 'Enregistrer le planning'),
           h('span', { class: 'muted' }, enregistre
-            ? 'Vos retouches sont enregistrées automatiquement.'
+            ? 'Vos retouches sont enregistrées automatiquement. Pour un nouveau planning, changez Nom / Début puis « Générer ».'
             : 'Brouillon : n\'est pas encore dans l\'historique et ne compte pas pour l\'équité des prochains plannings.')))
       : h('div', { class: 'empty-hint' },
         h('p', {}, h('b', {}, 'Aucun planning affiché.')),

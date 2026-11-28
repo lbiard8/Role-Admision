@@ -94,6 +94,9 @@ export function normalizeData(raw) {
   if (sv > SCHEMA_VERSION) {
     throw new Error(`Données créées par une version plus récente de l'application (format ${sv}). Mettez l'application à jour.`);
   }
+  if (!['people', 'roles', 'statuses', 'plannings'].some((k) => Array.isArray(raw[k]))) {
+    throw new Error('Ce fichier ne ressemble pas à une sauvegarde Role-Admision.');
+  }
   const src = clone(raw);
   const warnings = [];
 

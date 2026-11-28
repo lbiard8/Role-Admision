@@ -99,3 +99,10 @@ export function formatDateLongue(iso) {
   const [a, m, j] = iso.split('-');
   return `${j}/${m}/${a}`;
 }
+
+/** Remplace le contenu de `el` en ignorant null / undefined / false (évite le texte « null »). */
+export function monter(el, ...enfants) {
+  el.replaceChildren(...enfants.flat(Infinity).filter((e) => e !== null && e !== undefined && e !== false)
+    .map((e) => (e instanceof Node ? e : document.createTextNode(String(e)))));
+  return el;
+}

@@ -1,6 +1,6 @@
 // Écran Historique : plannings enregistrés, compteur de tâches, sauvegarde / import.
 import { computeStats, normalizeData, addWeeks } from '../../core/index.js';
-import { h, confirmer, avertir, messageErreur, formatDateLongue } from '../dom.js';
+import { h, monter, confirmer, avertir, messageErreur, formatDateLongue } from '../dom.js';
 import { ouvrirPlanning, exporterPdf } from './planning.js';
 
 function dimanche(iso) {
@@ -27,6 +27,7 @@ export function render(root, ctx) {
     let resultat;
     try { resultat = normalizeData(brut); } catch (e) { avertir('Ce fichier ne peut pas être utilisé', [messageErreur(e)]); return; }
     const n = resultat.data;
+    if (!n.people.length && !n.roles.length && !n.plannings.length) { avertir('Ce fichier ne ressemble pas à une sauvegarde Role-Admision.', ['Il ne contient aucune personne, aucun rôle et aucun planning. Vos données n’ont pas été touchées.']); return; }
     const detail = `Le fichier contient ${n.people.length} personne(s), ${n.roles.length} rôle(s) et ${n.plannings.length} planning(s). `
       + 'Vos données actuelles seront remplacées.' + (resultat.warnings?.length ? ` (${resultat.warnings.length} correction(s) automatique(s))` : '');
     if (!await confirmer('Remplacer toutes les données ?', { ok: 'Remplacer', danger: true, detail })) return;
@@ -47,7 +48,7 @@ export function render(root, ctx) {
   const liste = data.plannings.length
     ? h('div', { class: 'card' }, h('table', {},
       h('tr', {}, ['Planning', 'Semaines', 'Du', 'Au', ''].map((t) => h('th', {}, t))),
-      data.plannings.map((p) => h('tr', {},
+      [...data.plannings].sort((a, b) => b.startDate.localeCompare(a.startDate)).map((p) => h('tr', {},
         h('td', {}, h('b', {}, p.name)),
         h('td', {}, p.weeks.length),
         h('td', {}, formatDateLongue(p.startDate)),
@@ -75,7 +76,7 @@ export function render(root, ctx) {
         })))
     : null;
 
-  root.replaceChildren(
+  monter(root,
     h('h2', {}, 'Historique'),
     h('p', { class: 'sub' }, 'Les plannings enregistrés. Les prochains en tiennent compte pour l\'équité.'),
     h('div', { class: 'bar' },

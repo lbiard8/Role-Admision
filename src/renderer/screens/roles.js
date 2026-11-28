@@ -1,6 +1,6 @@
 // Écran Rôles : nom, description, nombre de places, statut de chaque place.
 import { newId } from '../../core/index.js';
-import { h, confirmer } from '../dom.js';
+import { h, monter, confirmer } from '../dom.js';
 
 function carteRole(ctx, role) {
   const { data } = ctx;
@@ -53,7 +53,7 @@ function carteRole(ctx, role) {
 
 export function render(root, ctx) {
   const { data } = ctx;
-  root.replaceChildren(
+  monter(root,
     h('h2', {}, 'Rôles'),
     h('p', { class: 'sub' }, 'Chaque rôle a une description, un nombre de places, et un statut par place.'),
     h('div', { class: 'bar' },

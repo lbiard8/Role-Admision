@@ -45,3 +45,36 @@ Date : 2026-11-28. État : TERMINÉ AVEC RÉSERVES (voir bas de section).
 - Brouillon non enregistré : perdu à la fermeture (voulu : « brouillon »).
 - Suppression d'une personne/statut/rôle avec confirmation : code écrit, non exécuté. Pas de test visuel au-delà de 1280×800.
 - Écart : `exportPdf` n'est pas déclenché via un hook ; aucun fichier dev ne subsiste (dev-pdf-test.js supprimé).
+
+## J1a – correctifs tour 1
+
+Date : 2026-11-28 (rapport testeur docs/qa/TEST_J2.md).
+- B8 : le scheduler n'attribue plus jamais deux places d'un même rôle à la même personne la même semaine (règle dure, au-dessus de la règle 2 ; 2e rôle différent toujours possible faute de candidat libre). listCandidates : ok:false + avertissement « a déjà une autre place de ce rôle cette semaine ».
+- B6 : normalizeData lève « Ce fichier ne ressemble pas à une sauvegarde Role-Admision. » si l'objet n'a aucune des listes people / roles / statuses / plannings ; schemaVersion absent toléré.
+- regeneratePlanning : verrous sur rôle ou place disparus de planning.roles ignorés sans plantage, rôle ajouté pris en compte (test).
+- Mesuré : `npm test` -> tests 30, pass 30, fail 0. Nouveaux tests : rôle à 4 places A avec 2 personnes A (2 pourvues distinctes, 2 null, unfilled 6 sur 3 semaines), fixture 5 graines sans doublon de rôle, B6, listCandidates, regénération avec rôles rafraîchis.
+- Non mesuré : verrous manuels plaçant volontairement la même personne deux fois dans un même rôle (conservés tels quels).
+
+## J1b – correctifs tour 1
+
+Date : 2026-11-28. Corrections d'après docs/qa/TEST_J2.md.
+
+### Fait
+- B2 : Nom / Début / Semaines ne servent plus qu'à la prochaine génération (le champ Nom ne touche plus au planning affiché). Une ligne « Planning affiché » a son propre champ pour renommer, et un badge « ✔ Enregistré dans l'historique » ou « Brouillon ».
+- B7 : les absences appartiennent au planning affiché (bouton « Absences (n) ») ; un nouveau brouillon repart sans absence.
+- B1 : `monter()` (dom.js) ignore null/false ; tous les écrans l'utilisent.
+- B3/B4 : storage.js garde un rapport ; 7e méthode `window.api.getLoadReport()` (`{recovery: null|'bak'|'corrupt-reset', copyPath, path}`) ; bandeau d'alerte en français au démarrage ; le .bak n'est écrit que depuis un fichier qui se relit.
+- B5 : PDF en pages de 9 semaines max (titre et colonne Rôle répétés, « page i/N »), police ≥ 9,7 pt à 9 semaines.
+- B6 : refus d'une sauvegarde sans personne, ni rôle, ni planning (message demandé) ; l'erreur française de normalizeData reste affichée.
+- B9 : Régénérer rafraîchit `planning.roles` d'après `data.roles` (cases verrouillées gardées si rôle et place existent encore) et demande la confirmation précisée.
+- B11/écarts 1, 3, 4 : barre d'outils sur une ligne, « Début (lundi) », « ✔ Enregistré automatiquement », historique du plus récent au plus ancien.
+
+### Mesuré (appli lancée, --user-data-dir temporaire, faux noms)
+- B1 : texte « null » absent des 4 écrans. B2 : « Période 1 » enregistrée, Nom changé en « Période 2 » : le planning affiché garde « Période 1 » ; après Générer + Enregistrer, historique = Période 2 / Période 1 / Période test (3 noms distincts). B7 : bouton « Absences (1) » puis, après nouvelle génération, « Absences », 0 case hachurée.
+- B9 : statut A supprimé, Période 1 ouverte, Régénérer : confirmation du texte demandé ; 0 place vide, 91 places.
+- B4 : fichier tronqué à 500 octets → bandeau « .bak restauré », 20 personnes ; après ajout d'une personne, fichier 21 personnes et .bak toujours sain (20). B3 : fichier et .bak illisibles → bandeau avec chemin de la copie `.corrompu-*`, écran vide.
+- B5 : PDF (script jetable supprimé) 7 sem. : 1 page ; 9 : 1 page, 9,70 pt ; 10 : 2 pages ; 20 : 3 pages (158 896 octets).
+- B11 : fenêtre 1280 (zone utile 1266 px) : barre d'outils 1015/1015 px sur une ligne, grille 7 semaines 984/984 sans défilement horizontal. Console du rendu : 0 erreur.
+
+### Non vérifié
+- Rendu visuel du PDF paginé ; refus d'import « sauvegarde vide » (boîte native « Ouvrir » non pilotable) ; clic réel sur « Compris ».

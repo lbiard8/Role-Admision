@@ -60,6 +60,7 @@ app.whenReady().then(() => {
   ipcMain.handle('data:load', () => storage.load());
   ipcMain.handle('data:save', (_e, data) => storage.save(data));
   ipcMain.handle('data:path', () => storage.filePath);
+  ipcMain.handle('data:report', () => storage.getReport());
   ipcMain.handle('backup:export', (_e, data) => exportBackup(data, fenetre));
   ipcMain.handle('backup:import', () => importBackup(fenetre));
   ipcMain.handle('pdf:export', (_e, html, nom) => exportPdf(String(html), String(nom), fenetre));

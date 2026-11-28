@@ -8,4 +8,5 @@ contextBridge.exposeInMainWorld('api', {
   importBackup: () => ipcRenderer.invoke('backup:import'),
   exportPdf: (html, nomParDefaut) => ipcRenderer.invoke('pdf:export', html, nomParDefaut),
   getDataPath: () => ipcRenderer.invoke('data:path'),
+  getLoadReport: () => ipcRenderer.invoke('data:report'),
 });

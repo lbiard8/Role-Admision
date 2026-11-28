@@ -179,3 +179,45 @@ test('regeneratePlanning utilise planning.roles, pas data.roles', () => {
   assert.equal(re.roles.length, 10);
   assert.ok(re.weeks[0].assignments.r10);
 });
+
+test('B8 : jamais deux places du même rôle pour une même personne la même semaine', () => {
+  const data = makeFixture();
+  data.people = data.people.filter((p) => p.statusId === 'sB' || ['a1', 'a2'].includes(p.id));
+  data.roles = [{ id: 'q', name: 'Rôle à 4 places', description: '', slots: [1, 2, 3, 4].map(() => ({ statusId: 'sA' })) }];
+  const pl = gen(data, { weekCount: 3 });
+  for (const w of pl.weeks) {
+    const ids = w.assignments.q.map((s) => s.personId);
+    assert.equal(ids.filter(Boolean).length, 2);
+    assert.equal(new Set(ids.filter(Boolean)).size, 2);
+    assert.equal(ids.filter((x) => x === null).length, 2);
+  }
+  assert.equal(computeStats(data, [pl]).unfilled, 6);
+});
+
+test('B8 : sur la fixture, jamais le même rôle deux fois la même semaine', () => {
+  const data = makeFixture();
+  for (let seed = 1; seed <= 5; seed++) {
+    const pl = gen(data, { seed });
+    for (const w of pl.weeks) for (const slots of Object.values(w.assignments)) {
+      const ids = slots.map((s) => s.personId).filter(Boolean);
+      assert.equal(new Set(ids).size, ids.length);
+    }
+  }
+});
+
+test('regeneratePlanning tolère un planning dont les rôles ont été rafraîchis', () => {
+  const data = makeFixture();
+  let pl = gen(data, { weekCount: 3 });
+  pl = toggleLock(pl, 0, 'r1', 1); pl = toggleLock(pl, 1, 'r10', 0); pl = toggleLock(pl, 2, 'r2', 0);
+  const p = JSON.parse(JSON.stringify(pl));
+  p.roles = p.roles.filter((r) => r.id !== 'r10');             // rôle supprimé
+  p.roles.find((r) => r.id === 'r2').slots = [{ statusId: 'sA' }]; // place 2 supprimée
+  p.roles.find((r) => r.id === 'r1').slots = [{ statusId: 'sA' }]; // r1 n'a plus que la place 0 : le verrou sur la place 1 disparaît
+  p.roles.push({ id: 'neuf', name: 'Nouveau', description: '', slots: [{ statusId: null }] }); // rôle ajouté, absent des assignments
+  const re = regeneratePlanning(data, p, { seed: 4 });
+  assert.equal(re.roles.length, 10);
+  assert.ok(!re.weeks[1].assignments.r10);
+  assert.equal(re.weeks[0].assignments.r1.length, 1);
+  assert.equal(re.weeks[2].assignments.r2[0].personId, pl.weeks[2].assignments.r2[0].personId);
+  assert.equal(re.weeks[0].assignments.neuf.length, 1);
+});

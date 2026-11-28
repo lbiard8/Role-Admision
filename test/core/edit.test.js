@@ -109,7 +109,7 @@ test('normalizeData : complète les champs manquants', () => {
 
 test('normalizeData : rejette les données irrécupérables (erreur en français)', () => {
   for (const mauvais of [null, undefined, 42, 'texte', [], { schemaVersion: 'x' }, { schemaVersion: 99 }, { people: 'non' }, { roles: {} }]) {
-    assert.throws(() => normalizeData(mauvais), (e) => e instanceof Error && /Données|Mettez/.test(e.message));
+    assert.throws(() => normalizeData(mauvais), (e) => e instanceof Error && /Données|Mettez|Ce fichier ne ressemble pas/.test(e.message));
   }
 });
 
@@ -136,4 +136,23 @@ test('newId : chaînes uniques', () => {
   for (let i = 0; i < 5000; i++) s.add(newId());
   assert.equal(s.size, 5000);
   assert.equal(typeof newId(), 'string');
+});
+
+test('B6 : normalizeData rejette un objet sans aucune liste connue', () => {
+  for (const mauvais of [{}, { foo: 1 }, { schemaVersion: 1 }, { people: 'non' }]) {
+    assert.throws(() => normalizeData(mauvais), /Ce fichier ne ressemble pas à une sauvegarde Role-Admision\./);
+  }
+  assert.doesNotThrow(() => normalizeData(createEmptyData()));
+  const sansVersion = createEmptyData(); delete sansVersion.schemaVersion;
+  assert.equal(normalizeData(sansVersion).data.schemaVersion, 1);
+});
+
+test('B8 : listCandidates met ok:false qui occupe déjà une autre place du même rôle', () => {
+  const data = makeFixture();
+  const pl = gen(data);
+  const autre = pl.weeks[0].assignments.r1[1].personId; // place B de r1
+  const l = listCandidates(data, pl, 0, 'r1', 0);
+  const c = l.find((x) => x.personId === autre);
+  assert.equal(c.ok, false);
+  assert.ok(c.warnings.some((w) => w.includes('autre place de ce rôle')));
 });

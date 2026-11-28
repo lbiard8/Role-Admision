@@ -9,7 +9,7 @@ nav button:hover{background:var(--soft)}
 nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 nav .save{margin-top:24px;font-size:12px;color:var(--muted);padding:0 12px}
 nav .save.err{color:var(--danger);font-weight:600}
-main{flex:1;padding:24px 28px;min-width:0}
+main{flex:1;padding:20px 20px;min-width:0}
 .screen{display:none}.screen.on{display:block}
 h2{margin:0 0 4px;font-size:22px}.sub{color:var(--muted);margin:0 0 18px}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
@@ -65,3 +65,16 @@ th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;le
 .toast.on{opacity:1}
 .color-in{width:34px;height:30px;padding:0;border:1px solid var(--line);background:none}
 .right{margin-left:auto}
+.alert{background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;padding:8px 10px;margin-bottom:10px}
+.tools label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.tools input{padding:5px 6px}
+.tools input[type=date]{width:128px}
+.tools .btn{padding:6px 10px;white-space:nowrap}
+.plan th,.plan td{padding:5px 6px}
+.plan .cell{min-width:0}
+.plan .chip{padding:3px 6px;font-size:12.5px}
+.plan td.role{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.infoplan{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.badge-ok{background:#D1FAE5;color:#065F46;border-radius:999px;padding:3px 12px;font-weight:600}
+.badge-draft{background:#FEF3C7;color:#92400E;border-radius:999px;padding:3px 12px;font-weight:600}

@@ -24,7 +24,10 @@ Git : 8dfce09 (commit initial). Plafond : 8 Ko.
 | Agent | Tâche | Modèle | Fichier | Statut | Brief | Coût |
 |---|---|---|---|---|---|---|
 | moteur | J1a moteur + tests | sonnet | src/core, test/core | terminé [V] 25/25 tests + recontrôle indépendant | `docs/briefs/01-moteur.md` | 60 k · 4,6 min |
-| interface | J1b appli Electron | sonnet | src/main, src/renderer | en cours | `docs/briefs/02-interface.md` | non mesuré |
+| interface | J1b appli Electron | sonnet | src/main, src/renderer | terminé (commit cde5c21) | `docs/briefs/02-interface.md` | 95 k · 10,8 min (2 agents ≈ 13 % fenêtre, +2 % hebdo) |
+| testeur | J2 tests d'usage sur copie | sonnet | docs/qa/TEST_J2.md | terminé : 1 bloquant, 8 gênants, 2 cosmétiques | `docs/briefs/03-testeur.md` | 123 k · 12,6 min |
+| moteur (tour 1) | B8, B6 côté moteur | sonnet | src/core, test/core | en cours | message de correctifs | non mesuré |
+| interface (tour 1) | B1-B7, B9, écarts 1/3/4/5 | sonnet | src/main, src/renderer | en cours | message de correctifs | non mesuré |
 
 ## Pistes échouées et pièges
 - Quota hebdo à 40 % le 2026-11-28 (seuil 2 = 30 %) : pas d'agent opus, chaque lot validé explicitement avec son coût.

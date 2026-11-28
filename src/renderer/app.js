@@ -48,7 +48,7 @@ async function ecrire(force = false) {
     await window.api.saveData(ctx.data);
     if (!sale) {
       indicateur.className = 'save';
-      indicateur.textContent = '✔ Enregistré';
+      indicateur.textContent = '✔ Enregistré automatiquement';
     }
   } catch (e) {
     sale = true;
@@ -77,7 +77,29 @@ async function demarrer() {
   } catch (e) {
     toast('Lecture des données impossible : ' + messageErreur(e));
   }
+  await afficherRapport();
   afficher('personnes');
+}
+
+/** Bandeau d'avertissement si le fichier de données a dû être réparé au démarrage. */
+async function afficherRapport() {
+  let rapport = null;
+  try { rapport = await window.api.getLoadReport(); } catch { return; }
+  if (!rapport?.recovery) return;
+  const texte = rapport.recovery === 'bak'
+    ? 'Le fichier de données était abîmé : la dernière sauvegarde (.bak) a été restaurée — les modifications les plus récentes peuvent manquer.'
+    : `Le fichier de données était illisible ; une copie a été gardée ici : ${rapport.copyPath ?? '(copie impossible)'}. L'appli repart à vide. Vous pouvez importer une sauvegarde (écran Historique).`;
+  const bandeau = document.createElement('div');
+  bandeau.className = 'alert';
+  bandeau.setAttribute('role', 'alert');
+  const span = document.createElement('span');
+  span.textContent = '⚠ ' + texte;
+  const fermer = document.createElement('button');
+  fermer.className = 'btn sm';
+  fermer.textContent = 'Compris';
+  fermer.addEventListener('click', () => bandeau.remove());
+  bandeau.append(span, fermer);
+  document.querySelector('main').prepend(bandeau);
 }
 
 // Dernière écriture avant fermeture de la fenêtre.

@@ -1,6 +1,6 @@
 // Écran Personnes : ajout, statut, exclusions de rôles, actif/inactif, suppression.
 import { newId } from '../../core/index.js';
-import { h, pastille, modal, confirmer } from '../dom.js';
+import { h, monter, pastille, modal, confirmer } from '../dom.js';
 import { ouvrirGestionStatuts } from '../statuts.js';
 
 function selectStatut(statuts, valeur, onchange) {
@@ -82,7 +82,7 @@ export function render(root, ctx) {
   const parStatut = data.statuses
     .map((s) => ({ s, n: data.people.filter((p) => p.statusId === s.id).length })).filter((x) => x.n);
 
-  root.replaceChildren(
+  monter(root,
     h('h2', {}, 'Personnes'),
     h('p', { class: 'sub' }, 'Les personnes à qui on attribue des rôles. Le statut sert aux places réservées.'),
     h('div', { class: 'bar' }, nom, sel,

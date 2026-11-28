@@ -22,10 +22,12 @@ export function listCandidates(data, planning, weekIndex, roleId, slotIndex) {
 
   // rôles tenus par chaque personne cette semaine (hors la place visée), la semaine d'avant et la suivante
   const ailleurs = new Map();
+  const memeRole = new Set(); // déjà sur une autre place du même rôle cette semaine
   for (const [rid, slots] of Object.entries(week.assignments)) {
     slots.forEach((s, i) => {
       if (!s.personId || (rid === roleId && i === slotIndex)) return;
       ailleurs.set(s.personId, (ailleurs.get(s.personId) || 0) + 1);
+      if (rid === roleId) memeRole.add(s.personId);
     });
   }
   const rolesDeSemaine = (w) => {
@@ -43,13 +45,15 @@ export function listCandidates(data, planning, weekIndex, roleId, slotIndex) {
     const warnings = [];
     const probleme = eligibilityProblem(p, slot, roleId, absents);
     if (probleme) warnings.push(`${p.name} ${probleme}`);
-    if (ailleurs.get(p.id)) warnings.push('a déjà un rôle cette semaine');
+    const dejaMemeRole = memeRole.has(p.id);
+    if (dejaMemeRole) warnings.push('a déjà une autre place de ce rôle cette semaine');
+    else if (ailleurs.get(p.id)) warnings.push('a déjà un rôle cette semaine');
     const av = avant.get(p.id);
     if (av && av.has(roleId)) warnings.push('avait ce rôle la semaine précédente');
     else if (av && av.size) warnings.push('avait déjà un rôle la semaine précédente');
     const ap = apres.get(p.id);
     if (ap && ap.has(roleId)) warnings.push('aura ce rôle la semaine suivante');
-    return { personId: p.id, taskCount: total.get(p.id) || 0, ok: probleme === null, warnings, _nom: p.name || '' };
+    return { personId: p.id, taskCount: total.get(p.id) || 0, ok: probleme === null && !dejaMemeRole, warnings, _nom: p.name || '' };
   });
   res.sort((x, y) => (Number(y.ok) - Number(x.ok))
     || (x.warnings.length - y.warnings.length)

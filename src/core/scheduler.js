@@ -64,7 +64,8 @@ function essai(ctx, rng, bruit) {
         }
       }
       const s = restantes.splice(meilleure, 1)[0];
-      const elig = eligibles(s);
+      // dur : jamais deux places du même rôle pour la même personne la même semaine
+      const elig = eligibles(s).filter((p) => !(cetteSemaine.has(p.id) && cetteSemaine.get(p.id).has(s.roleId)));
       const libres = elig.filter((p) => !cetteSemaine.has(p.id));
       const pool = libres.length ? libres : elig; // règle 2 : 2e rôle seulement si personne de libre
       if (!pool.length) { nonPourvus++; continue; }
