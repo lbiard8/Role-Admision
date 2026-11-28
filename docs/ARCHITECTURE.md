@@ -71,6 +71,7 @@ Tests                   test/core/*.test.js   `node --test test/`
 | `importBackup()` → `raw \| null` | boîte « Ouvrir » ; le rendu passe le résultat à `normalizeData`. |
 | `exportPdf(html, nomParDefaut)` → `chemin \| null` | fenêtre cachée + `printToPDF` (A4 paysage, fond imprimé), boîte « Enregistrer sous ». |
 | `getDataPath()` → chemin | affiché dans l'historique (« vos données sont ici »). |
+| `getLoadReport()` → `{ recovery, copyPath, path }` (recovery : null, 'bak' ou 'corrupt-reset') | ajouté au tour 1 de correctifs : bandeau français si le fichier était abîmé. |
 
 ## Écrans (suivre la maquette)
 Personnes · Rôles · Planning (génération, grille, popup remplacer/échanger/verrouiller, absences, stats, export PDF) · Historique (liste, ouvrir, PDF, supprimer avec confirmation, export/import de sauvegarde, compteur de tâches). Sauvegarde automatique après chaque modification (avec un indicateur « Enregistré »). Un planning généré est enregistré quand on clique « Enregistrer le planning » (avant, c'est un brouillon modifiable).
