@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.log
+# données réelles : jamais dans git
+role-admision-data*.json

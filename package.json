@@ -1,0 +1,32 @@
+{
+  "name": "role-admision",
+  "version": "0.1.0",
+  "description": "Répartition équitable de rôles entre des personnes, semaine par semaine.",
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "local.roleadmision.app",
+    "productName": "Role-Admision",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable"
+    }
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

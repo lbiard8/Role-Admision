@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role-Admision — maquette</title>
+<style>
+:root{--bg:#FFFFFF;--soft:#F4F6FA;--line:#E3E7EE;--text:#1F2937;--muted:#6B7280;--accent:#2F6FEB;--accent-soft:#E8F0FE;--danger:#DC2626;
+--s1:#F59E0B;--s1b:#FEF3C7;--s2:#10B981;--s2b:#D1FAE5;--s3:#8B5CF6;--s3b:#EDE9FE}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--soft);font-size:14px}
+.app{display:flex;min-height:100vh}
+nav{width:210px;background:var(--bg);border-right:1px solid var(--line);padding:18px 12px;flex-shrink:0}
+nav h1{font-size:17px;margin:0 8px 20px;color:var(--accent)}
+nav button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:10px 12px;border-radius:10px;font:inherit;color:var(--text);cursor:pointer;text-align:left}
+nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav .save{margin-top:24px;font-size:12px;color:var(--muted);padding:0 12px}
+main{flex:1;padding:24px 28px;min-width:0}
+.screen{display:none}.screen.on{display:block}
+h2{margin:0 0 4px;font-size:22px}.sub{color:var(--muted);margin:0 0 18px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.btn{border:1px solid var(--line);background:var(--bg);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.sm{padding:4px 10px;font-size:12px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.cp{background:var(--s1b);color:#92400E}.ce1{background:var(--s2b);color:#065F46}.any{background:var(--soft);color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.muted{color:var(--muted)}
+.counter{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.counter button{border:0;background:var(--soft);width:30px;height:30px;font-size:16px;cursor:pointer}
+.counter span{width:34px;text-align:center;font-weight:600}
+.place{display:flex;gap:8px;align-items:center;margin-top:8px}
+.plan{overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.plan table th{position:sticky;top:0;background:var(--bg);text-transform:none;font-size:13px;color:var(--text)}
+.plan td.role{font-weight:600;white-space:nowrap}
+.cell{display:flex;flex-direction:column;gap:4px;min-width:110px}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid transparent}
+.chip:hover{border-color:var(--accent)}
+.chip.lock::after{content:"🔒";font-size:11px}
+.chip.empty{background:#FEE2E2;color:var(--danger)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pop{position:fixed;inset:0;background:rgba(17,24,39,.35);display:none;align-items:center;justify-content:center}
+.pop.on{display:flex}
+.pop .card{width:380px}
+.stat{display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.stat .card{padding:12px 16px;min-width:150px}.stat b{font-size:22px;display:block}
+.abs{background:repeating-linear-gradient(45deg,#fff,#fff 4px,#F3F4F6 4px,#F3F4F6 8px)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <h1>🗂️ Role-Admision</h1>
+  <button data-s="personnes" class="on">👥 Personnes</button>
+  <button data-s="roles">🧩 Rôles</button>
+  <button data-s="planning">📅 Planning</button>
+  <button data-s="historique">🕘 Historique</button>
+  <div class="save">✔ Enregistré automatiquement</div>
+</nav>
+<main>
+
+<section class="screen on" id="personnes">
+  <h2>Personnes</h2><p class="sub">Les personnes à qui on attribue des rôles. Le statut sert aux places réservées.</p>
+  <div class="bar">
+    <input placeholder="Nom" style="width:180px"><select><option>CP</option><option>CE1</option><option>+ Nouveau statut…</option></select>
+    <button class="btn p">+ Ajouter</button>
+    <span style="flex:1"></span><button class="btn">⚙️ Gérer les statuts</button>
+  </div>
+  <div class="card">
+  <table>
+    <tr><th>Nom</th><th>Statut</th><th>Exclu(e) de</th><th>Actif</th><th></th></tr>
+    <tr><td>Anna</td><td><span class="pill cp"><i class="dot" style="background:var(--s1)"></i>CP</span></td><td class="muted">—</td><td>✅</td><td><button class="btn sm">Modifier</button></td></tr>
+    <tr><td>Bilal</td><td><span class="pill cp"><i class="dot" style="background:var(--s1)"></i>CP</span></td><td class="muted">—</td><td>✅</td><td><button class="btn sm">Modifier</button></td></tr>
+    <tr><td>Chloé</td><td><span class="pill ce1"><i class="dot" style="background:var(--s2)"></i>CE1</span></td><td>Médiateur</td><td>✅</td><td><button class="btn sm">Modifier</button></td></tr>
+    <tr><td>David</td><td><span class="pill ce1"><i class="dot" style="background:var(--s2)"></i>CE1</span></td><td class="muted">—</td><td>✅</td><td><button class="btn sm">Modifier</button></td></tr>
+    <tr><td>Emma</td><td><span class="pill cp"><i class="dot" style="background:var(--s1)"></i>CP</span></td><td class="muted">—</td><td>⏸️</td><td><button class="btn sm">Modifier</button></td></tr>
+    <tr><td>Farid</td><td><span class="pill ce1"><i class="dot" style="background:var(--s2)"></i>CE1</span></td><td class="muted">—</td><td>✅</td><td><button class="btn sm">Modifier</button></td></tr>
+  </table>
+  <p class="note">6 personnes · 4 CP, 2 CE1 (exemple fictif). « Actif » décoché = la personne n'est plus prise en compte (départ…).</p>
+  </div>
+</section>
+
+<section class="screen" id="roles">
+  <h2>Rôles</h2><p class="sub">Chaque rôle a une description, un nombre de places, et un statut par place.</p>
+  <div class="bar"><button class="btn p">+ Nouveau rôle</button></div>
+  <div class="grid2">
+    <div class="card">
+      <input value="Chef de rang" style="font-weight:600;width:100%">
+      <textarea style="width:100%;margin-top:8px" rows="2">Aide à mettre les rangs en place.</textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span>Places</span>
+        <div class="counter"><button>−</button><span>2</span><button>+</button></div></div>
+      <div class="place">Place 1 <select><option>CP</option><option>CE1</option><option>Peu importe</option></select></div>
+      <div class="place">Place 2 <select><option>CE1</option><option>CP</option><option>Peu importe</option></select></div>
+    </div>
+    <div class="card">
+      <input value="Responsable lumière" style="font-weight:600;width:100%">
+      <textarea style="width:100%;margin-top:8px" rows="2">Éteint et allume la lumière.</textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span>Places</span>
+        <div class="counter"><button>−</button><span>1</span><button>+</button></div></div>
+      <div class="place">Place 1 <select><option>Peu importe</option><option>CP</option><option>CE1</option></select></div>
+    </div>
+    <div class="card">
+      <input value="Facteur" style="font-weight:600;width:100%">
+      <textarea style="width:100%;margin-top:8px" rows="2">Distribue les documents.</textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span>Places</span>
+        <div class="counter"><button>−</button><span>1</span><button>+</button></div></div>
+      <div class="place">Place 1 <select><option>Peu importe</option></select></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="planning">
+  <h2>Planning</h2><p class="sub">Génère les semaines à venir, puis retouche si besoin.</p>
+  <div class="bar card" style="padding:12px">
+    <label>Nom <input value="Période 2" style="width:120px"></label>
+    <label>Début (lundi) <input type="date" value="2027-01-04"></label>
+    <label>Semaines <input type="number" value="4" style="width:64px"></label>
+    <button class="btn p">✨ Générer</button>
+    <button class="btn">🔁 Régénérer (garde les 🔒)</button>
+    <span style="flex:1"></span>
+    <button class="btn">🚫 Absences</button>
+    <button class="btn p" onclick="alert('Export PDF : tableau paysage rôles × semaines')">📄 Exporter en PDF</button>
+  </div>
+  <div class="legend" style="margin:8px 0 12px"><span>Clic sur un nom : remplacer / échanger / verrouiller</span><span>🔒 verrouillé</span><span style="color:var(--danger)">■ place non pourvue</span><span>▨ absent</span></div>
+  <div class="plan">
+  <table>
+    <tr><th>Rôle</th><th>Sem. 1<br><span class="muted">04/01</span></th><th>Sem. 2<br><span class="muted">11/01</span></th><th>Sem. 3<br><span class="muted">18/01</span></th><th>Sem. 4<br><span class="muted">25/01</span></th></tr>
+    <tr><td class="role">Chef de rang</td>
+      <td><div class="cell"><div class="chip cp lock" onclick="pop()">Anna</div><div class="chip ce1" onclick="pop()">David</div></div></td>
+      <td><div class="cell"><div class="chip cp" onclick="pop()">Bilal</div><div class="chip ce1" onclick="pop()">Farid</div></div></td>
+      <td><div class="cell"><div class="chip cp" onclick="pop()">Emma</div><div class="chip ce1" onclick="pop()">Chloé</div></div></td>
+      <td><div class="cell"><div class="chip cp" onclick="pop()">Anna</div><div class="chip empty" onclick="pop()">— CE1 manquant</div></div></td></tr>
+    <tr><td class="role">Responsable lumière</td>
+      <td><div class="cell"><div class="chip ce1" onclick="pop()">Chloé</div></div></td>
+      <td><div class="cell"><div class="chip cp" onclick="pop()">Anna</div></div></td>
+      <td><div class="cell"><div class="chip ce1" onclick="pop()">David</div></div></td>
+      <td><div class="cell"><div class="chip cp" onclick="pop()">Bilal</div></div></td></tr>
+    <tr><td class="role">Facteur</td>
+      <td><div class="cell"><div class="chip cp" onclick="pop()">Bilal</div></div></td>
+      <td><div class="cell"><div class="chip cp" onclick="pop()">Emma</div></div></td>
+      <td><div class="cell"><div class="chip cp" onclick="pop()">Anna</div></div></td>
+      <td><div class="cell"><div class="chip ce1" onclick="pop()">Farid</div></div></td></tr>
+    <tr><td class="role muted">Sans rôle</td>
+      <td class="muted">Emma, Farid</td><td class="muted">Chloé, David</td><td class="muted">Bilal, Farid</td><td class="muted abs">Chloé (absente), David</td></tr>
+  </table>
+  </div>
+  <div class="stat" style="margin-top:16px">
+    <div class="card"><b>3 – 4</b><span class="muted">tâches par personne</span></div>
+    <div class="card"><b>1</b><span class="muted">place non pourvue</span></div>
+    <div class="card"><b>0</b><span class="muted">rôle répété 2 semaines de suite</span></div>
+  </div>
+</section>
+
+<section class="screen" id="historique">
+  <h2>Historique</h2><p class="sub">Les plannings enregistrés. Les prochains en tiennent compte pour l'équité.</p>
+  <div class="bar"><button class="btn">💾 Exporter une sauvegarde</button><button class="btn">📂 Importer une sauvegarde</button></div>
+  <div class="card">
+  <table>
+    <tr><th>Planning</th><th>Semaines</th><th>Du</th><th>Au</th><th></th></tr>
+    <tr><td><b>Période 2</b></td><td>4</td><td>04/01/2027</td><td>29/01/2027</td><td><button class="btn sm">Ouvrir</button> <button class="btn sm">📄 PDF</button> <button class="btn sm">Supprimer</button></td></tr>
+    <tr><td><b>Période 1</b></td><td>7</td><td>02/11/2026</td><td>18/12/2026</td><td><button class="btn sm">Ouvrir</button> <button class="btn sm">📄 PDF</button> <button class="btn sm">Supprimer</button></td></tr>
+  </table>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <b>Compteur de tâches (tous plannings)</b>
+    <table style="margin-top:8px"><tr><th>Nom</th><th>Total</th><th>Chef de rang</th><th>Lumière</th><th>Facteur</th></tr>
+    <tr><td>Anna</td><td>9</td><td>3</td><td>3</td><td>3</td></tr>
+    <tr><td>Bilal</td><td>9</td><td>3</td><td>3</td><td>3</td></tr>
+    <tr><td>Chloé</td><td>8</td><td>4</td><td>4</td><td>0</td></tr></table>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="pop" id="pop" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="card">
+    <b>Chef de rang · Sem. 1 · place CP</b>
+    <p class="muted">Actuellement : Anna</p>
+    <label>Remplacer par <select><option>Bilal (CP, 3 tâches)</option><option>Emma (CP, 2 tâches)</option></select></label>
+    <div class="bar" style="margin-top:14px">
+      <button class="btn p">Remplacer</button><button class="btn">⇄ Échanger avec…</button><button class="btn">🔒 Verrouiller</button>
+    </div>
+    <button class="btn sm" onclick="document.getElementById('pop').classList.remove('on')">Fermer</button>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+});
+function pop(){document.getElementById('pop').classList.add('on')}
+</script>
+</body>
+</html>
