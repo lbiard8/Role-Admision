@@ -23,6 +23,8 @@ Git : 8dfce09 (commit initial). Plafond : 8 Ko.
 ## Agents lancés
 | Agent | Tâche | Modèle | Fichier | Statut | Brief | Coût |
 |---|---|---|---|---|---|---|
+| moteur | J1a moteur + tests | sonnet | src/core, test/core | terminé [V] 25/25 tests + recontrôle indépendant | `docs/briefs/01-moteur.md` | 60 k · 4,6 min |
+| interface | J1b appli Electron | sonnet | src/main, src/renderer | en cours | `docs/briefs/02-interface.md` | non mesuré |
 
 ## Pistes échouées et pièges
 - Quota hebdo à 40 % le 2026-11-28 (seuil 2 = 30 %) : pas d'agent opus, chaque lot validé explicitement avec son coût.

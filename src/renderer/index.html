@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role-Admision</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav>
+    <h1>🗂️ Role-Admision</h1>
+    <button data-s="personnes" class="on">👥 Personnes</button>
+    <button data-s="roles">🧩 Rôles</button>
+    <button data-s="planning">📅 Planning</button>
+    <button data-s="historique">🕘 Historique</button>
+    <div class="save" id="save-indicator">✔ Enregistré</div>
+  </nav>
+  <main>
+    <section class="screen on" id="personnes"></section>
+    <section class="screen" id="roles"></section>
+    <section class="screen" id="planning"></section>
+    <section class="screen" id="historique"></section>
+  </main>
+</div>
+<div id="modals"></div>
+<div id="toast" class="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
