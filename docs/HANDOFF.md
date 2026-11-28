@@ -43,4 +43,5 @@ Mesuré : J1 (2 agents) ≈ 13 % de la fenêtre 5 h, +2 % hebdo.
 2. Idées « plus tard » de la fiche (page par semaine, vacances, Excel, icône).
 
 ## En attente de l'utilisateur
-- Essai réel ; `git push` à faire par l'utilisateur s'il le souhaite.
+- Essai réel (en cours par l'utilisateur).
+- 2026-11-28 : push de main (c9be782) vers GitHub fait par Diapason sur autorisation explicite de l'utilisateur, pour ce push uniquement.

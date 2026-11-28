@@ -23,7 +23,7 @@
       "target": "portable"
     }
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "devDependencies": {
     "electron": "^45.5.0",

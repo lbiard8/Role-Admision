@@ -36,6 +36,7 @@ Langue de travail : français.
 - 2026-11-28 : travail dans le dossier existant `Role-Admision`, pas de préremplissage avec les vrais élèves (utilisateur).
 - 2026-11-28 : moteur glouton multi-essais à graine ; règle dure « jamais deux places du même rôle la même semaine » (délégué).
 - 2026-11-28 : PDF découpé en pages de 9 semaines max ; régénérer un planning enregistré rafraîchit ses rôles (délégué).
+- 2026-11-28 : licence MIT, titulaire lbiard8 (utilisateur).
 - 2026-11-28 : un brouillon non enregistré est perdu à la fermeture ; fichier illisible sans .bak copié en `.corrompu-*` (délégué).
 
 ## Pièges
